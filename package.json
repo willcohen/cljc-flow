@@ -1,0 +1,42 @@
+{
+  "name": "cljc-flow",
+  "version": "0.0.1",
+  "description": "A port of clojure.core.async.flow to squint. One .cljc source runs on the JVM and on squint.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": "./out/cljc_flow/flow.mjs",
+    "./flow": "./out/cljc_flow/flow.mjs",
+    "./core": "./out/cljc_flow/core.mjs",
+    "./protocols": "./out/cljc_flow/protocols.mjs"
+  },
+  "scripts": {
+    "prepack": "bb squint:src"
+  },
+  "files": [
+    "src/cljc_flow/*.cljc",
+    "out/cljc_flow/*.mjs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "epl-v10.html"
+  ],
+  "dependencies": {
+    "squint-cljs": "^0.14.210"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  },
+  "license": "EPL-1.0",
+  "author": "Will Cohen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/willcohen/cljc-flow.git"
+  },
+  "homepage": "https://github.com/willcohen/cljc-flow#readme",
+  "bugs": {
+    "url": "https://github.com/willcohen/cljc-flow/issues"
+  }
+}

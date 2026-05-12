@@ -1,0 +1,4 @@
+;; clj-kondo also lints a .cljc file as Clojure, where js-mod, IDeref,
+;; ICounted and the js namespace do not resolve.
+{:linters {:unresolved-symbol {:exclude [js-mod IDeref ICounted]}
+           :unresolved-namespace {:exclude [js]}}}

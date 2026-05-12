@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["24", "26"]
+    # A regression in the process loop can keep Node in microtasks. The
+    # watchdog timer of a suite then cannot run, and this timeout stops the
+    # job.
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Clojure and Babashka
+        uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          bb: latest
+          cli: latest
+
+      - name: Setup Clojure cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2
+            ~/.gitlibs
+            ~/.clojure/.cpcache
+          key: clojure-deps-${{ hashFiles('deps.edn', 'bb.edn') }}
+          restore-keys: clojure-deps-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the parity suites and the squint-only suite
+        run: bb test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the channel suites in Chromium
+        run: bb test:browser

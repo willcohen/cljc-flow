@@ -1,0 +1,36 @@
+{:tasks
+ {squint:src
+  {:doc "Compile src/cljc_flow/*.cljc to out/cljc_flow/*.mjs"
+   :requires ([babashka.fs :as fs])
+   ;; Without this delete, the .mjs of a deleted source stays in out/, and
+   ;; npm packs out/.
+   :task (do (fs/delete-tree "out")
+             (shell "./node_modules/.bin/squint compile"))}
+
+  squint:test
+  {:doc "Compile the test suites to .mjs"
+   :depends [squint:src]
+   :task (shell {:dir "test"} "../node_modules/.bin/squint" "compile")}
+
+  test:jvm
+  {:doc "Run the parity suites on the JVM against clojure.core.async"
+   :task (shell "clojure -M:test")}
+
+  test:cljs
+  {:doc "Run the parity suites and the squint-only suite on Node against cljc-flow"
+   :depends [squint:test]
+   :task (do (shell "node" "test/cljc_flow/channel_test.mjs")
+             (shell "node" "test/cljc_flow/upstream_buffer_test.mjs")
+             (shell "node" "test/cljc_flow/upstream_async_test.mjs")
+             (shell "node" "test/cljc_flow/flow_test.mjs")
+             (shell "node" "test/cljc_flow/upstream_flow_test.mjs")
+             (shell "node" "--expose-gc" "test/cljc_flow/workload_test.mjs"))}
+
+  test:browser
+  {:doc "Run the channel suites in headless Chromium. Do `npx playwright install chromium` first."
+   :depends [squint:test]
+   :task (shell "node" "test/browser/run.mjs")}
+
+  test
+  {:doc "Run the parity suites on the JVM and on squint, and the squint-only suite"
+   :depends [test:jvm test:cljs]}}}

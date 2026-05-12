@@ -1,0 +1,23 @@
+<!doctype html>
+<!--
+  Copyright (c) 2026 Will Cohen
+
+  Part of cljc-flow, under the Eclipse Public License 1.0.
+  See LICENSE for license information.
+  SPDX-License-Identifier: EPL-1.0
+-->
+<meta charset="utf-8">
+<title>cljc-flow channel suites browser smoke</title>
+<script type="importmap">
+{"imports": {
+  "squint-cljs/core.js": "/node_modules/squint-cljs/core.js",
+  "squint-cljs/src/squint/test.js": "/node_modules/squint-cljs/src/squint/test.js",
+  "squint-cljs/src/squint/string.js": "/node_modules/squint-cljs/src/squint/string.js",
+  "squint-cljs/src/squint/multi.js": "/node_modules/squint-cljs/src/squint/multi.js"
+}}
+</script>
+<script type="module">
+  const suite = new URLSearchParams(location.search).get('suite');
+  import(`/test/cljc_flow/${suite}.mjs`)
+    .catch(e => console.error('LOAD ERROR ' + ((e && e.stack) || e)));
+</script>

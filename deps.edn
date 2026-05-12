@@ -1,0 +1,8 @@
+{:paths ["test"]
+ :deps {org.clojure/clojure {:mvn/version "1.12.6"}
+        org.clojure/core.async {:mvn/version "1.10.874-alpha3"}}
+ :aliases
+ {:test {:extra-deps {io.github.cognitect-labs/test-runner
+                      {:git/tag "v0.5.1"
+                       :git/sha "dfb30dd"}}
+         :main-opts ["-m" "cognitect.test-runner"]}}}
