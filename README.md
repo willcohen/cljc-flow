@@ -14,6 +14,12 @@ If upstream makes flow cross-platform, this project is no longer necessary.
 npm install cljc-flow
 ```
 
+The compiled modules import `squint-cljs/core.js` at run time. cljc-flow declares squint-cljs 0.16.215 or later as a peer dependency, and npm 7 and later install it automatically. If your package manager does not install peer dependencies, install squint-cljs too:
+
+```
+npm install cljc-flow squint-cljs
+```
+
 ```clojure
 (ns my.app
   (:require #?(:clj  [clojure.core.async :as a]

@@ -3,9 +3,14 @@ name: CI
 on:
   push:
     branches: ["**"]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
 
+# The event name keeps a scheduled run from cancelling a push run on the
+# same branch.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -13,6 +18,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -34,7 +40,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Install Clojure and Babashka
         uses: DeLaGuardo/setup-clojure@13.7.0
@@ -57,6 +63,45 @@ jobs:
 
       - name: Run the parity suites and the squint-only suite
         run: bb test
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the channel suites in Chromium
+        run: bb test:browser
+
+  # The squint-cljs peer range has no upper limit, so a consumer can run a
+  # squint newer than the devDependency pin. This job tests that case. The
+  # JVM suites do not use squint, so this job does not run them.
+  squint-latest:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install Babashka
+        uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          bb: latest
+
+      - name: Install dependencies with the latest squint-cljs
+        run: |
+          npm ci
+          npm install --no-save squint-cljs@latest
+
+      # squint-cljs does not export package.json, and `npm ls` exits nonzero
+      # when the version differs from the devDependency pin.
+      - name: Show the squint-cljs version
+        run: node -p "JSON.parse(require('fs').readFileSync('node_modules/squint-cljs/package.json', 'utf8')).version"
+
+      - name: Run the parity suites and the squint-only suite on squint
+        run: bb test:cljs
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium

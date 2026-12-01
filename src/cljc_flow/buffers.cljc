@@ -26,11 +26,11 @@
       (recur (inc cnt)))))
 
 ;; Upstream makes the ring-buffer operations Object methods of RingBuffer.
-;; squint defines an Object method with a dash in its name, such as
-;; unbounded-unshift, under the name as written, and munges the name at
-;; the call. The call then finds no method. Here the operations are the
-;; rb-* fns. Because squint has no make-array, the arrays come from
-;; js/Array.
+;; Before 0.16.215, squint defined an Object method with a dash in its
+;; name, such as unbounded-unshift, under the name as written, and munged
+;; the name at the call. The call then found no method. Here the
+;; operations are the rb-* fns. Because squint has no make-array, the
+;; arrays come from js/Array.
 (deftype RingBuffer [^:mutable head ^:mutable tail ^:mutable length ^:mutable arr])
 
 (defn rb-pop [rb]
