@@ -11,8 +11,10 @@ If upstream makes flow cross-platform, this project is no longer necessary.
 ## Install
 
 ```
-npm install cljc-flow
+npm install cljc-flow squint-cljs
 ```
+
+`squint-cljs` (`>=0.16.215`) is a peer dependency.
 
 ```clojure
 (ns my.app
